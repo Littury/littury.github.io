@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запись на услугу, где не нужно знать термины | Влас Юрченко</title>
+<meta name="description" content="У компании несколько филиалов в одном городе, записаться можно на сайте и по телефону. Люди знают, что у них случилось, но не знают, как называется нужная услуга. Сделали запись, которая начинается с проблемы, а не со списка.">
+<link rel="canonical" href="https://littury.github.io/nda/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="Влас Юрченко">
+<meta property="og:url" content="https://littury.github.io/nda/"><meta property="og:title" content="Запись на услугу, где не нужно знать термины | Влас Юрченко"><meta property="og:description" content="У компании несколько филиалов в одном городе, записаться можно на сайте и по телефону. Люди знают, что у них случилось, но не знают, как называется нужная услуга. Сделали запись, которая начинается с проблемы, а не со списка.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700;800&family=Golos+Text:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Onest:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Unbounded:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/site.css?mxz02l7a">
+<link rel="stylesheet" href="css/motion.css?mxz02l7a">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.ROOT = "/";</script>
+<script src="js/content.js?mxz02l7a"></script>
+<script src="js/render.js?mxz02l7a"></script>
+<script src="js/motion.js?mxz02l7a"></script>
+<script>
+{
+  const app = document.getElementById('app'), home = CONTENT.contacts.name + ', UI/UX-дизайнер';
+  const site = { ...CONTENT, pages: { ...CONTENT.pages, 404: [{ id: 'lost', type: 'lost', on: true, bg: 'base', pad: 'm' }] } };
+  let theme = null, page = null, clicked = false; const seen = {}; // seen: где остановились на каждой странице
+  try { theme = localStorage.getItem('vp-theme'); } catch {}
+  history.scrollRestoration = 'manual';
+  // На хостинге у кейсов свои адреса: /memoryfox/. Локально остаётся #memoryfox (ROOT задаёт build.js)
+  const ROOT = window.ROOT || '', go = h => ROOT + (h && h !== 'home' && Object.hasOwn(CONTENT.pages, h) ? h + '/' : h ? '#' + h : '');
+  const jump = y => scrollTo({ top: y, behavior: 'instant' });
+  const show = () => {
+    let h = ''; try { h = decodeURIComponent(location.hash.slice(1) || (ROOT ? location.pathname.slice(ROOT.length).replace(/\/?(index\.html)?$/, '') : '')); } catch {}
+    const isPage = h && h !== 'home' && h !== '404' && Object.hasOwn(CONTENT.pages, h);
+    if (ROOT && isPage && location.hash) history.replaceState(null, '', go(h));
+    const next = isPage ? h : !h || h === 'home' || CONTENT.pages.home.some(b => b.id === h) ? 'home' : '404';
+    const from = page, back = !clicked && from !== null; clicked = false;
+    if (next === page) { const e = !isPage && h && document.getElementById(h); if (e) e.scrollIntoView(); else if (!back || !h) scrollTo(0, 0); return; }
+    Motion.page(app, from, next, () => {
+      page = next; app.innerHTML = Site.render(site, { page, theme });
+      const card = from && next === 'home' && h === 'cases' ? app.querySelector(`.card a[href="#${CSS.escape(from)}"]`)?.closest('.card') : null;
+      if (back && seen[next] != null) jump(seen[next]);
+      else if (card) card.scrollIntoView({ block: 'center', behavior: 'instant' });
+      else if (!isPage && h && document.getElementById(h)) document.getElementById(h).scrollIntoView({ behavior: 'instant' });
+      else jump(0);
+      const h1 = app.querySelector('h1');
+      document.title = next === 'home' ? home : (h1?.textContent || home) + ' | ' + CONTENT.contacts.name;
+      if (from !== null && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+      Motion.after(app, from === null);
+    });
+  };
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]'); if (!a) return;
+    if (ROOT) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault(); const u = go(a.getAttribute('href').slice(1));
+      history[u === location.pathname + location.hash ? 'replaceState' : 'pushState'](null, '', u);
+      setTimeout(() => { clicked = true; show(); });
+    } else { clicked = true; setTimeout(() => { clicked = false; }, 300); }
+  }, true);
+  addEventListener('scroll', () => { if (page && !document.documentElement.dataset.vt) seen[page] = scrollY; }, { passive: true });
+  Site.bind(app, { swap: Motion.swap, theme: t => { theme = t; try { localStorage.setItem('vp-theme', t); } catch {} } });
+  addEventListener(ROOT ? 'popstate' : 'hashchange', show); show();
+}
+</script>
+</body>
+</html>
