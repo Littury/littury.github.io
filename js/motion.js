@@ -1,15 +1,11 @@
 // Движение и состояния сайта. Только для index.html: в админке страницы остаются спокойными.
-// Настройка: выбор посетителя (кнопка в подвале или ?motion=1 / ?motion=0), а без него системная.
+// Анимации включены всегда. Исключение одно: в системе посетителя включено «уменьшить движение».
 (function () {
-  const root = document.documentElement, mq = matchMedia('(prefers-reduced-motion:reduce)'), KEY = 'vp-motion';
-  let pref = null;
-  try { pref = localStorage.getItem(KEY); } catch {}
-  const asked = new URLSearchParams(location.search).get('motion');
-  if (asked === '1' || asked === '0') save(asked === '1' ? 'on' : 'off');
-  function save(v) { pref = v; try { localStorage.setItem(KEY, v); } catch {} }
-  const on = () => pref ? pref === 'on' : !mq.matches;
+  const root = document.documentElement, mq = matchMedia('(prefers-reduced-motion:reduce)');
+  try { localStorage.removeItem('vp-motion'); } catch {} // выбор из старой кнопки больше не действует
+  const on = () => !mq.matches;
   const apply = () => { root.dataset.motion = on() ? 'on' : 'off'; };
-  apply(); mq.addEventListener('change', () => { apply(); label(); });
+  apply(); mq.addEventListener('change', apply);
 
   // Смена состояния через View Transitions. Без поддержки или без анимаций меняется сразу.
   let turn = 0;
@@ -174,11 +170,8 @@
 
     // Загрузка и ошибка картинок
     host.querySelectorAll('.set > img, .pic > img').forEach(i => { if (!i.complete) i.parentElement.classList.add('loading'); else if (!i.naturalWidth) fail(i); });
-    const foot = host.querySelector('.foot .w'), b = document.createElement('button');
-    b.type = 'button'; b.className = 'motion'; b.addEventListener('click', () => { save(on() ? 'off' : 'on'); apply(); label(); if (!on()) host.querySelectorAll('.tgp').forEach(p => { delete p.dataset.step; }); if (!on()) host.querySelectorAll('.dk').forEach(clear); });
-    foot.append(b); label(); stuck();
+    stuck();
   }
-  function label() { const b = document.querySelector('.motion'); if (b) { b.textContent = on() ? 'Выключить анимации' : 'Включить анимации'; } }
 
   function fail(i) {
     const p = i.parentElement; p.classList.remove('loading', 'wait'); if (p.classList.contains('fail')) return;

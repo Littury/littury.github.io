@@ -36,7 +36,6 @@ html[data-vt=theme]::view-transition-new(root){animation:reveal .55s cubic-bezie
 .site .failmsg{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:#1b2030}
 .site .pic .failmsg{color:var(--ink)}
 .site .failmsg button{min-height:44px;padding:0 20px;border-radius:var(--pill);background:rgb(255 255 255/.8);color:#1b2030}
-.site .motion{color:inherit;padding:0;min-height:44px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .site .foot .w{align-items:center}
 @container site (min-width:761px){.site .foot span:last-of-type{margin-left:auto}}
 .site h1:focus{outline:0}
