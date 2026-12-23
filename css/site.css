@@ -5,7 +5,7 @@
 .site .page{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:calc(17px*var(--fs));line-height:1.5;overflow:clip;-webkit-font-smoothing:antialiased;text-wrap:pretty}
 .site :is(h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote){margin:0;padding:0}
 .site :is(ul,ol){list-style:none}
-.site img{display:block;max-width:100%}
+.site img{display:block;max-width:100%;height:auto}
 .site a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .site button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .site :is(a,button,input):focus-visible{outline:3px solid var(--acc);outline-offset:3px}
@@ -692,3 +692,48 @@ html[data-motion=off] .site .stat[data-st=open] i:after{animation:none}
   .site .navcta span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .site .burger{width:44px;height:44px}
 }
+
+/* Чат: строки не перевыравниваются на каждой букве */
+.site .txt{text-wrap:wrap;white-space:pre-wrap;overflow-wrap:break-word}
+
+/* Курсор «Влас»: один вид курсора и рамки на весь сайт */
+.site .page{position:relative}
+.site .mc{--c:#2867e8}.site .mb{--c:#c2500f}.site .md{--c:#0e7a48}
+.site .hand{z-index:4;translate:none;pointer-events:none;transition:opacity .2s;will-change:transform}
+.site .hand svg{transition:scale .12s}.site .hand.hit svg{scale:.72}
+.site .hand b{font-size:12px;padding:3px 9px;left:15px;top:16px}
+.site .hand.flip b{left:auto;right:calc(100% + 2px)}
+.site .frm{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border:2px solid #2867e8;opacity:0;transition:opacity .2s}
+.site .frm.on{opacity:1}
+.site .frm i{position:absolute;width:9px;height:9px;background:#fff;border:2px solid #2867e8;border-radius:2px}
+.site .frm i:nth-child(1){left:-6px;top:-6px}.site .frm i:nth-child(2){right:-6px;top:-6px}.site .frm i:nth-child(3){left:-6px;bottom:-6px}.site .frm i:nth-child(4){right:-6px;bottom:-6px}
+/* Меняющаяся фраза в заголовке */
+.site .say{display:block}
+/* Текстовый курсор при печати заголовка */
+.site .bar-c{position:absolute;left:0;top:0;z-index:3;width:2px;border-radius:2px;background:#2867e8;pointer-events:none;transition:opacity .3s}
+.site .bar-c.off{opacity:0}
+/* Пустое место ждёт блок: пунктир стоит ровно там, куда курсор его поставит */
+.site .slot{border-radius:var(--rl);position:relative}
+.site .slot:not(.set){outline:2px dashed color-mix(in srgb,var(--ink) 22%,transparent);outline-offset:-2px}
+.site .slot>*{translate:var(--dx,0) var(--dy,0);opacity:var(--o,1)}
+.site .slot.held{z-index:2}
+.site .slot:not(.set)>.set,.site .chero>.set{transition:box-shadow .3s}
+.site .slot.held>.set,.site .chero>.set.flying{box-shadow:0 28px 56px -24px rgb(20 30 60/.45)}
+.site .chero>.set.flying{z-index:3}
+.site .btn{transition:scale .14s,background .2s}.site .btn.push{scale:.95}
+
+/* Доступность */
+.site .skip{position:absolute;left:var(--gut);top:-80px;z-index:9;height:44px;padding:0 20px;border-radius:var(--pill);background:var(--acc);color:var(--onacc);font-weight:500}
+.site .skip:focus-visible{top:12px}
+.site main:focus{outline:0}
+.site .logo{display:inline-flex;align-items:center;min-height:44px}
+.site .handles :is(a,button){min-height:44px}
+
+/* Обложка кейса сверху на любом экране: курсор ставит её, а потом пишет под ней текст */
+.v-listing .chero{display:flex;flex-direction:column;align-items:flex-start}
+.v-listing .chero>*{order:2}
+.v-listing .chero>.cols{width:100%}
+.v-listing .chero>.back{order:0}
+.v-listing .chero>figure{order:1;width:100%;margin:0 0 clamp(28px,3.4cqw,48px)}
+@container site (min-width:761px){.v-listing .chero>.set{aspect-ratio:2.7/1}.v-listing .b-caseHero{padding-top:clamp(28px,3cqw,44px)}}
+.v-listing .chero .lead{text-wrap:wrap}

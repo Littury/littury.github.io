@@ -11,16 +11,15 @@ html[data-motion=on]{scroll-behavior:smooth}
 [data-motion=on] .gal figure>img{transition:translate .3s ease-out}
 
 /* Мокапы на цветном фоне подъезжают на место */
-[data-motion=on] .card .set>img,[data-motion=on] .offer .set>img{transition:translate .8s var(--ease),scale .8s var(--ease)}
-[data-motion=on] .set.wait>img{translate:0 7%;scale:.96}
+[data-motion=on] .card .set>img,[data-motion=on] .offer .set>img{transition:scale .45s var(--ease)}
 @media(hover:hover){[data-motion=on] .card:hover .set>img{scale:1.03;transition-duration:.45s}}
 .away *{animation-play-state:paused!important}
 
 /* Переходы между состояниями */
-::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(*),::view-transition-new(*){animation-duration:.3s}
 html[data-vt=page] .site .nav{view-transition-name:nav}
-html[data-vt=page]::view-transition-group(cover){animation-duration:.55s;z-index:2}
+html[data-vt=page]::view-transition-group(cover){animation-duration:.6s;z-index:2}
 html[data-vt=page]::view-transition-group(nav){z-index:3}
 ::view-transition-old(cover),::view-transition-new(cover){width:100%;height:100%;object-fit:cover}
 html[data-vt=theme]::view-transition-old(root){animation:none}
@@ -31,7 +30,7 @@ html[data-vt=theme]::view-transition-new(root){animation:reveal .55s cubic-bezie
 .site .loading:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.5) 50%,transparent 70%) 0/250% 100%}
 [data-motion=on] .site .loading:before{animation:shine 1.3s linear infinite}
 @keyframes shine{from{background-position:130% 0}to{background-position:-40% 0}}
-.site .pic:is(.loading,.fail){position:relative;min-height:220px}
+.site .pic:is(.loading,.fail){position:relative}.site .pic.fail{min-height:220px}
 .site .fail>img{visibility:hidden}
 .site .failmsg{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:#1b2030}
 .site .pic .failmsg{color:var(--ink)}
