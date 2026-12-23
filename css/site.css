@@ -718,8 +718,7 @@ html[data-motion=off] .site .stat[data-st=open] i:after{animation:none}
 .site .slot>*{translate:var(--dx,0) var(--dy,0);opacity:var(--o,1)}
 .site .slot.held{z-index:2}
 .site .slot:not(.set)>.set,.site .chero>.set{transition:box-shadow .3s}
-.site .slot.held>.set,.site .chero>.set.flying{box-shadow:0 28px 56px -24px rgb(20 30 60/.45)}
-.site .chero>.set.flying{z-index:3}
+.site .slot.held>.set{box-shadow:0 28px 56px -24px rgb(20 30 60/.45)}
 .site .btn{transition:scale .14s,background .2s}.site .btn.push{scale:.95}
 
 /* Доступность */

@@ -19,7 +19,10 @@ html[data-motion=on]{scroll-behavior:smooth}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(*),::view-transition-new(*){animation-duration:.3s}
 html[data-vt=page] .site .nav{view-transition-name:nav}
-html[data-vt=page]::view-transition-group(cover){animation-duration:.6s;z-index:2}
+html[data-vt=page]::view-transition-group(cover){animation-duration:.62s;animation-timing-function:cubic-bezier(.4,0,.1,1);z-index:2;overflow:clip;border-radius:28px}
+html[data-vt=page]::view-transition-old(cover),html[data-vt=page]::view-transition-new(cover){animation-duration:.2s}
+html[data-vt=page]::view-transition-old(root){animation-duration:.24s;animation-timing-function:ease-out}
+html[data-vt=page]::view-transition-new(root){animation-duration:.4s;animation-delay:.1s;animation-timing-function:ease-out;animation-fill-mode:both}
 html[data-vt=page]::view-transition-group(nav){z-index:3}
 ::view-transition-old(cover),::view-transition-new(cover){width:100%;height:100%;object-fit:cover}
 html[data-vt=theme]::view-transition-old(root){animation:none}

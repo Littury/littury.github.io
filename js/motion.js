@@ -23,24 +23,26 @@
     });
   }
 
-  // Переход между страницами: картинка карточки вырастает в обложку кейса и обратно.
+  // Переход между страницами: картинка карточки вырастает в обложку кейса и обратно, остальное мягко сменяется под ней
   const cardPic = (host, id) => host.querySelector(`.card a.more[href="#${CSS.escape(id)}"]`)?.closest('.card').querySelector('.set');
   const cover = host => host.querySelector('.chero figure');
   function page(host, from, to, draw) {
-    if (from !== null && to !== 'home' && to !== '404' && on() && !document.hidden) {
-      const r = (from === 'home' ? cardPic(host, to) : host.querySelector('.nextc'))?.getBoundingClientRect(); turn++;
-      draw(); return open(host, r);
-    }
-    if (from === null || !on() || !document.startViewTransition || document.hidden) return draw();
-    // На телефоне картинка едет, только если она рядом с экраном. Издалека просто плавная смена, без полёта через всю страницу
-    const near = e => { if (innerWidth > 760) return true; const r = e.getBoundingClientRect(); return r.bottom > -innerHeight * .25 && r.top < innerHeight * .9; };
-    const my = ++turn, tag = e => { if (e && near(e)) e.style.viewTransitionName = 'cover'; };
+    if (from === null || !on() || document.hidden) return draw();
+    const toCase = to !== 'home' && to !== '404', my = ++turn;
+    if (!document.startViewTransition) { draw(); if (toCase) open(host)?.(); return; }
+    // Картинка едет, только если она рядом с экраном. Издалека просто плавная смена, без полёта через всю страницу
+    const near = e => { const r = e.getBoundingClientRect(); return r.bottom > -innerHeight * .25 && r.top < innerHeight * .9; };
+    const tag = e => { if (e && near(e)) { e.style.viewTransitionName = 'cover'; return e; } };
     root.dataset.vt = 'page';
-    tag(from === 'home' ? cardPic(host, to) : to === 'home' ? cover(host) : null);
-    let end;
-    const t = document.startViewTransition(() => { draw(); end = from === 'home' ? cover(host) : to === 'home' ? cardPic(host, from) : null; tag(end); });
+    const begin = tag(from === 'home' ? cardPic(host, to) : toCase ? host.querySelector('.nextc') : cover(host));
+    let end, type;
+    const t = document.startViewTransition(async () => {
+      draw(); end = toCase ? cover(host) : to === 'home' ? cardPic(host, from) : null;
+      if (begin) end = tag(end); // без пары обложка просто проявляется вместе со страницей
+      if (toCase) { type = open(host); await Promise.race([cover(host)?.querySelector('img')?.decode().catch(() => {}), wait(350)]); } // картинка готова до первого кадра
+    });
     t.ready.catch(() => {});
-    t.finished.catch(() => {}).finally(() => { if (end) end.style.viewTransitionName = ''; if (my === turn) delete root.dataset.vt; });
+    t.finished.catch(() => {}).finally(() => { type?.(); if (end) end.style.viewTransitionName = ''; if (my === turn) delete root.dataset.vt; });
   }
 
   // Чат в телефоне: набрать сообщение, отправить, дождаться ответа. Повтор при наведении.
@@ -260,35 +262,29 @@
       caret: () => cur,
       end() { ['mask-image', 'mask-size', 'mask-position', 'mask-repeat'].forEach(n => { el.style.removeProperty('-webkit-' + n); el.style.removeProperty(n); }); el.style.paddingBottom = el.style.marginBottom = ''; } };
   }
-  // Открытие кейса: тот же жест. Курсор ставит обложку, нажимает на место заголовка: появляется текстовый фрейм, курсор уходит, заголовок печатается сам
-  async function open(host, r) {
-    const h = hand, box = host.querySelector('.chero'), fig = box?.querySelector('figure'); if (!h || !fig) return;
-    const head = box.querySelector('h1'), t = writer(head), stop = () => { h.skip = true; anims.forEach(a => a.finish()); }, evs = ['pointerdown', 'wheel', 'touchmove', 'keydown'];
-    const show = (es, o) => [...es].map(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out', fill: 'backwards', ...o }));
-    const late = show(box.querySelectorAll('.cols, .more'), { duration: 700 }), anims = [...late, ...show(box.querySelectorAll('.back')), ...show(host.querySelectorAll('main > section:not(:first-child)'), { delay: T.carry })]; late.forEach(a => a.pause());
-    evs.forEach(n => addEventListener(n, stop, { passive: true })); h.busy = true; t.upto(0);
-    const c = fig.getBoundingClientRect(), b = h.box(fig), k0 = r ? Math.min(1.1, r.width / c.width) : .9;
-    const dx = (r ? r.left + r.width / 2 : innerWidth / 2) - (c.left + c.width / 2), dy = Math.max(-c.height * .6, Math.min(innerHeight * .55, (r ? r.top + r.height / 2 : innerHeight) - (c.top + c.height / 2)));
-    fig.classList.add('flying');
-    const put = k => { const d = 1 - k, s = mix(1, k0, d), w = b.w * s, hh = b.h * s, x = b.x + b.w / 2 + dx * d - w / 2, y = b.y + b.h / 2 + dy * d - hh / 2;
-      fig.style.transform = k < 1 ? `translate(${dx * d}px,${dy * d}px) scale(${s})` : ''; h.frame({ x, y, w, h: hh }); h.at(x + w * GRIP[0], y + hh * GRIP[1]); };
-    put(0); h.show(true); await h.rest(90); await tween(h, T.carry, put); fig.style.transform = ''; fig.classList.remove('flying'); h.frame(null); await h.press();
-    // Нажатие ставит текстовый фрейм с кареткой, дальше текст печатается по буквам
-    const e0 = h.box(head), f = { x: e0.x - 8, y: e0.y - 6, w: Math.min(t.w + 18, h.page.clientWidth - e0.x - 4), h: t.h + 12 };
-    const bar = document.createElement('div'), blink = () => { const c = t.caret(); bar.style.cssText = `transform:translate(${e0.x + c.x + 2}px,${e0.y + c.y}px);height:${c.h}px`; }; bar.className = 'bar-c'; bar.setAttribute('aria-hidden', 'true');
-    await h.go(e0.x + 26, e0.y + t.caret().h * .55); await h.press();
-    h.frame(f); h.page.append(bar); blink(); await h.rest(260); h.leave(); await h.rest(240); if (!h.skip) late.forEach(a => a.play());
-    await tween(h, Math.max(1300, Math.min(2500, t.chars * 48)), k => { t.upto(Math.round(t.chars * k)); blink(); }, k => k);
-    await h.rest(320);
-    h.frame(null); bar.classList.add('off'); setTimeout(() => bar.remove(), 400);
-    t.end(); evs.forEach(n => removeEventListener(n, stop)); h.skip = false; h.busy = false; await wait(T.rest); if (!h.busy) h.leave();
+  // Открытие кейса: заголовок ждёт пустым, пока обложка встаёт на место. Потом курсор нажимает: появляется текстовый фрейм, и заголовок печатается сам.
+  // Прокрутка ничего не обрывает: всё доигрывает в своём темпе
+  function open(host) {
+    const h = hand, head = host.querySelector('.chero h1'); if (!h || !head) return;
+    const t = writer(head); t.upto(0); h.busy = true;
+    return async () => {
+      if (!head.isConnected) return;
+      const e0 = h.box(head), f = { x: e0.x - 8, y: e0.y - 6, w: Math.min(t.w + 18, h.page.clientWidth - e0.x - 4), h: t.h + 12 };
+      const bar = document.createElement('div'), blink = () => { const c = t.caret(); bar.style.cssText = `transform:translate(${e0.x + c.x + 2}px,${e0.y + c.y}px);height:${c.h}px`; }; bar.className = 'bar-c'; bar.setAttribute('aria-hidden', 'true');
+      const x = e0.x + 26, y = e0.y + t.caret().h * .55; h.at(x + 90, y + 70); h.show(true); await h.go(x, y); await h.press();
+      h.frame(f); h.page.append(bar); blink(); h.leave(); await h.rest(220);
+      await tween(h, Math.max(1300, Math.min(2500, t.chars * 48)), k => { t.upto(Math.round(t.chars * k)); blink(); }, k => k);
+      await h.rest(320);
+      h.frame(null); bar.classList.add('off'); setTimeout(() => bar.remove(), 400);
+      t.end(); h.busy = false; if (h.queue.length) return h.wake?.(); await wait(T.rest); if (!h.busy) h.leave();
+    };
   }
 
   // Заголовок главной: курсор нажимает на него, хвост фразы стирается и печатается новый. Начало стоит на месте.
   // Один круг по фразам, в конце остаётся главная. Скринридер всё время слышит только её
-  const SAY = { type: 52, erase: 24, hold: 2400 };
-  async function say(host) { while (await round(host)) await wait(300); } // ширина окна изменилась: меряем заново и начинаем круг с начала
-  async function round(host) {
+  const SAY = { first: 40, type: 52, erase: 24, hold: 2400 };
+  async function say(host) { let first = true; while (await round(host, first)) { first = false; await wait(300); } } // ширина окна изменилась: меряем заново и начинаем круг с начала
+  async function round(host, first) {
     const h = hand, h1 = host.querySelector('h1[data-say]'), key = 'say' + location.pathname; if (!h || !h1 || done.has(key)) return;
     const main = h1.textContent, own = h1.innerHTML, list = [main, ...h1.dataset.say.split('\n').filter(Boolean)];
     let same = main.length; list.forEach(s => { let i = 0; while (i < same && s[i] === main[i]) i++; same = i; }); same = main.lastIndexOf(' ', same - 1) + 1; if (!same) return;
@@ -298,7 +294,10 @@
     const resized = () => h1.isConnected && hand === h && on() && h1.clientWidth !== width;
     // Заголовок не ждёт сборку слева. Пока она идёт, там уже есть курсор «Влас», поэтому второй не показываем
     const dk = host.querySelector('.dk');
-    if (!await calm(1600)) return resized(); done.add(key);
+    // Главная фраза печатается сразу, как открылась страница. Ждём только шрифт, иначе строки посчитаются неверно
+    const fresh = first && seen();
+    if (fresh) { h1.style.visibility = 'hidden'; await Promise.race([document.fonts?.ready, wait(700)]); h1.style.visibility = ''; }
+    if (!live() || (!fresh && !await calm(600))) return resized(); done.add(key);
     const line = document.createElement('span'); line.className = 'say'; line.setAttribute('aria-hidden', 'true'); h1.setAttribute('aria-label', main);
     let high = 0, wide = 0; h1.replaceChildren(line); // место под самую длинную фразу занято заранее, кнопки под заголовком не ездят
     list.forEach(s => { line.textContent = s; const r = document.createRange(); r.selectNodeContents(line); const b = r.getBoundingClientRect(); high = Math.max(high, line.offsetHeight); wide = Math.max(wide, b.width); });
@@ -306,12 +305,14 @@
     const fr = h.page.querySelector('.frm').cloneNode(true), bar = document.createElement('div'); bar.className = 'bar-c off'; bar.setAttribute('aria-hidden', 'true'); h.page.append(fr, bar);
     const box = () => h.box(h1), caret = t => { const c = t.caret(), b = box(); bar.style.cssText = `transform:translate(${b.x + c.x + 2}px,${b.y + c.y}px);height:${c.h}px`; };
     const run = (t, from, to, ms) => tween({ page: h.page, get skip() { return !live(); } }, Math.abs(to - from) * ms, k => { t.upto(Math.round(mix(from, to, k))); caret(t); }, k => k);
+    const frame = () => { const b = box(); fr.style.cssText = `transform:translate(${b.x - 8}px,${b.y - 6}px);width:${Math.min(wide + 20, h.page.clientWidth - b.x - 2)}px;height:${high + 12}px`; fr.classList.add('on'); bar.classList.remove('off'); };
+    if (fresh) { const t = writer(line); t.upto(0); caret(t); frame(); await run(t, 0, t.chars, SAY.first); t.end(); await wait(300); fr.classList.remove('on'); bar.classList.add('off'); }
     for (const next of [...list.slice(1), main]) {
-      if (next !== list[1] && !await calm(SAY.hold)) break;
+      if ((fresh || next !== list[1]) && !await calm(SAY.hold)) break;
       let t = writer(line), n = t.count(same); t.upto(t.chars); const b = box(), c = t.caret();
       // Курсор приходит, если не занят расстановкой ниже
       if (!h.busy && !(innerWidth > 760 && dk?.busy)) { h.busy = true; if (h.hidden()) h.at(b.x + c.x + 70, b.y + c.y + c.h + 60); h.show(true); await h.go(b.x + Math.min(c.x + 4, b.w - 20), b.y + c.y + c.h * .6); await h.press(); h.busy = false; h.leave(); }
-      fr.style.cssText = `transform:translate(${b.x - 8}px,${b.y - 6}px);width:${Math.min(wide + 20, h.page.clientWidth - b.x - 2)}px;height:${high + 12}px`; fr.classList.add('on'); caret(t); bar.classList.remove('off');
+      frame(); caret(t);
       await wait(360); await run(t, t.chars, n, SAY.erase); t.end(); if (!live()) break;
       line.textContent = next; t = writer(line); n = t.count(same); t.upto(n); caret(t); await wait(220); await run(t, n, t.chars, SAY.type); t.end();
       await wait(420); fr.classList.remove('on'); bar.classList.add('off'); if (h.queue.length) h.wake?.();
