@@ -287,17 +287,18 @@
   // Заголовок главной: курсор нажимает на него, хвост фразы стирается и печатается новый. Начало стоит на месте.
   // Один круг по фразам, в конце остаётся главная. Скринридер всё время слышит только её
   const SAY = { type: 52, erase: 24, hold: 2400 };
-  async function say(host) {
+  async function say(host) { while (await round(host)) await wait(300); } // ширина окна изменилась: меряем заново и начинаем круг с начала
+  async function round(host) {
     const h = hand, h1 = host.querySelector('h1[data-say]'), key = 'say' + location.pathname; if (!h || !h1 || done.has(key)) return;
     const main = h1.textContent, own = h1.innerHTML, list = [main, ...h1.dataset.say.split('\n').filter(Boolean)];
     let same = main.length; list.forEach(s => { let i = 0; while (i < same && s[i] === main[i]) i++; same = i; }); same = main.lastIndexOf(' ', same - 1) + 1; if (!same) return;
     const live = () => h1.isConnected && hand === h && on() && h1.clientWidth === width, width = h1.clientWidth;
     const seen = () => { const r = h1.getBoundingClientRect(); return !document.hidden && r.top > 60 && r.bottom < innerHeight; };
     const calm = async ms => { for (let t = 0; t < ms; t = seen() ? t + 100 : t) { await wait(100); if (!live()) return false; } return true; };
-    // На широком экране сначала собирается первый экран слева: два действия сразу не показываем
+    const resized = () => h1.isConnected && hand === h && on() && h1.clientWidth !== width;
+    // Заголовок не ждёт сборку слева. Пока она идёт, там уже есть курсор «Влас», поэтому второй не показываем
     const dk = host.querySelector('.dk');
-    if (innerWidth > 760) while (live() && !(dk?.did && !dk.busy)) await wait(200);
-    if (!await calm(1600)) return; done.add(key);
+    if (!await calm(1600)) return resized(); done.add(key);
     const line = document.createElement('span'); line.className = 'say'; line.setAttribute('aria-hidden', 'true'); h1.setAttribute('aria-label', main);
     let high = 0, wide = 0; h1.replaceChildren(line); // место под самую длинную фразу занято заранее, кнопки под заголовком не ездят
     list.forEach(s => { line.textContent = s; const r = document.createRange(); r.selectNodeContents(line); const b = r.getBoundingClientRect(); high = Math.max(high, line.offsetHeight); wide = Math.max(wide, b.width); });
@@ -309,13 +310,14 @@
       if (next !== list[1] && !await calm(SAY.hold)) break;
       let t = writer(line), n = t.count(same); t.upto(t.chars); const b = box(), c = t.caret();
       // Курсор приходит, если не занят расстановкой ниже
-      if (!h.busy) { h.busy = true; if (h.hidden()) h.at(b.x + c.x + 70, b.y + c.y + c.h + 60); h.show(true); await h.go(b.x + Math.min(c.x + 4, b.w - 20), b.y + c.y + c.h * .6); await h.press(); h.busy = false; h.leave(); }
+      if (!h.busy && !(innerWidth > 760 && dk?.busy)) { h.busy = true; if (h.hidden()) h.at(b.x + c.x + 70, b.y + c.y + c.h + 60); h.show(true); await h.go(b.x + Math.min(c.x + 4, b.w - 20), b.y + c.y + c.h * .6); await h.press(); h.busy = false; h.leave(); }
       fr.style.cssText = `transform:translate(${b.x - 8}px,${b.y - 6}px);width:${Math.min(wide + 20, h.page.clientWidth - b.x - 2)}px;height:${high + 12}px`; fr.classList.add('on'); caret(t); bar.classList.remove('off');
       await wait(360); await run(t, t.chars, n, SAY.erase); t.end(); if (!live()) break;
       line.textContent = next; t = writer(line); n = t.count(same); t.upto(n); caret(t); await wait(220); await run(t, n, t.chars, SAY.type); t.end();
       await wait(420); fr.classList.remove('on'); bar.classList.add('off'); if (h.queue.length) h.wake?.();
     }
     fr.remove(); bar.remove(); h1.innerHTML = own; h1.removeAttribute('aria-label'); h1.style.minHeight = '';
+    if (resized()) { done.delete(key); return true; }
   }
 
   let io, spy;
