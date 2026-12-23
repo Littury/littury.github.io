@@ -3,11 +3,8 @@ html{scroll-behavior:auto}
 html[data-motion=on]{scroll-behavior:smooth}
 .site{--ease:cubic-bezier(.2,.8,.2,1)}
 
-/* Первое открытие: мокап поднимается на место, текст собирается следом */
+/* Первое открытие: мокап поднимается на место, текст виден сразу */
 .intro .gal figure>img{animation:lift .8s var(--ease) both}
-.intro .thumbs{animation:rise .5s .45s var(--ease) both}
-.intro .info>*{animation:rise .5s var(--ease) both}
-.intro .info>:nth-child(2){animation-delay:.07s}.intro .info>:nth-child(3){animation-delay:.14s}.intro .info>:nth-child(4){animation-delay:.21s}.intro .info>:nth-child(5){animation-delay:.28s}.intro .info>:nth-child(6){animation-delay:.35s}
 @keyframes lift{from{transform:translateY(7%) scale(.97);opacity:0}to{transform:none}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}}
 [data-motion=on] .gal .shot img{animation:rise .35s var(--ease)}

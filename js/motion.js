@@ -32,7 +32,9 @@
   const cover = host => host.querySelector('.chero figure');
   function page(host, from, to, draw) {
     if (from === null || !on() || !document.startViewTransition || document.hidden) return draw();
-    const my = ++turn, tag = e => { if (e) e.style.viewTransitionName = 'cover'; };
+    // На телефоне картинка едет, только если она рядом с экраном. Издалека просто плавная смена, без полёта через всю страницу
+    const near = e => { if (innerWidth > 760) return true; const r = e.getBoundingClientRect(); return r.bottom > -innerHeight * .25 && r.top < innerHeight * .9; };
+    const my = ++turn, tag = e => { if (e && near(e)) e.style.viewTransitionName = 'cover'; };
     root.dataset.vt = 'page';
     tag(from === 'home' ? cardPic(host, to) : to === 'home' ? cover(host) : null);
     let end;
@@ -41,16 +43,6 @@
     t.finished.catch(() => {}).finally(() => { if (end) end.style.viewTransitionName = ''; if (my === turn) delete root.dataset.vt; });
   }
 
-  // Числа считаются один раз, когда впервые попали на экран
-  function count(e) {
-    const text = e.textContent, m = text.match(/^([+−-]?)(\d+)(%?)$/); if (!m) return;
-    const t0 = performance.now(), goal = +m[2];
-    (function tick(t) {
-      const k = Math.min(1, Math.max(0, (t - t0) / 900));
-      e.textContent = k < 1 && on() ? m[1] + Math.round(goal * (1 - (1 - k) ** 4)) + m[3] : text;
-      if (k < 1 && on() && e.isConnected) requestAnimationFrame(tick);
-    })(t0);
-  }
   // Шторка «до и после» сама показывает, что её можно двигать
   function hint(c) {
     const inp = c.querySelector('input'); let stop = false; const t0 = performance.now();
@@ -164,9 +156,9 @@
       if (e.matches('.dk')) { e.seen = seen; if (seen) build(e); return; }
       if (!seen) return;
       io.unobserve(e);
-      if (e.matches('.set')) e.classList.remove('wait'); else if (!on()) return; else if (e.matches('.tgp')) chat(e); else if (e.matches('.cmp')) hint(e); else count(e);
+      if (e.matches('.set')) e.classList.remove('wait'); else if (!on()) return; else if (e.matches('.tgp')) chat(e); else if (e.matches('.cmp')) hint(e);
     }), { threshold: .25 });
-    host.querySelectorAll('.lapbox, .nums strong, .metric strong, .price strong, .cmp, .tgp, .dk').forEach(e => io.observe(e));
+    host.querySelectorAll('.lapbox, .cmp, .tgp, .dk').forEach(e => io.observe(e));
     host.querySelectorAll('.card .set, .offer .set').forEach(e => { if (e.getBoundingClientRect().top > innerHeight * .9) e.classList.add('wait'); io.observe(e); });
     if (on()) host.querySelectorAll('.tgp').forEach(p => { p.dataset.step = 'type'; });
     if (on()) host.querySelectorAll('.dk').forEach(start);
