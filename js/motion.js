@@ -50,6 +50,7 @@
     const had = 'text' in p.dataset; p.dataset.text = ''; txt.textContent = msg;
     const node = txt.firstChild, r = document.createRange(), out = [...msg]; let top = null, gap = -1;
     for (let i = 0; i < msg.length; i++) {
+      if (msg[i] === '\n') { top = null; gap = -1; continue; } // свой перенос в тексте остаётся как есть
       if (/\s/.test(msg[i])) { if (msg[i] === ' ') gap = i; continue; }
       r.setStart(node, i); r.setEnd(node, i + 1); const y = r.getBoundingClientRect().top;
       if (top !== null && y - top > 4 && gap > 0) out[gap] = '\n';

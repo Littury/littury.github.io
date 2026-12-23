@@ -737,3 +737,6 @@ html[data-motion=off] .site .stat[data-st=open] i:after{animation:none}
 .v-listing .chero>figure{order:1;width:100%;margin:0 0 clamp(28px,3.4cqw,48px)}
 @container site (min-width:761px){.v-listing .chero>.set{aspect-ratio:2.7/1}.v-listing .b-caseHero{padding-top:clamp(28px,3cqw,44px)}}
 .v-listing .chero .lead{text-wrap:wrap}
+
+.site .tgb :is(.me,.re)>span:first-child{white-space:pre-line}
+.site .tgb :is(.me,.re){max-width:84cqw}
