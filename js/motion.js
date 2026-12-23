@@ -64,7 +64,8 @@
     const rest = () => { delete p.dataset.step; delete p.dataset.press; delete p.dataset.text; txt.textContent = ''; p.busy = false; };
     txt.textContent = ''; p.dataset.step = 'type'; await wait(700);
     if (!live()) return rest();
-    for (const ch of wrapped(p, txt, msg)) { if (!live()) return rest(); p.dataset.text = ''; txt.textContent += ch; const key = p.querySelector(`.kb [data-k="${/[a-zа-яё ]/i.test(ch) ? ch.toLowerCase().replace('ё', 'е') : '-'}"]`); key?.classList.add('hit'); await wait(/[.,!?]/.test(ch) ? 190 : 34); if (key) setTimeout(() => key.classList.remove('hit'), 70); }
+    for (const ch of wrapped(p, txt, msg)) { if (!live()) return rest(); p.dataset.text = ''; txt.textContent += ch; const key = p.querySelector(`.kb [data-k="${/[a-zа-яё ]/i.test(ch) ? ch.toLowerCase().replace('ё', 'е') : '-'}"]`); key?.classList.add('hit'); await wait(/[.!?]/.test(ch) ? 340 : ch === ',' ? 200 : /\s/.test(ch) ? 95 : 44 + Math.random() * 26); if (key) setTimeout(() => key.classList.remove('hit'), 90); // тот же темп, что у заголовков, с паузами после слов и знаков
+      }
     await wait(450); p.dataset.press = ''; await wait(160); delete p.dataset.press;
     if (!live()) return rest();
     delete p.dataset.text; txt.textContent = ''; p.dataset.step = 'sent'; await wait(800);
