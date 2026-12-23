@@ -57,7 +57,7 @@
     const txt = p.querySelector('.txt'), msg = p.querySelector('.me span').textContent, live = () => p.isConnected && on();
     const rest = () => { delete p.dataset.step; delete p.dataset.press; delete p.dataset.text; txt.textContent = ''; p.busy = false; };
     txt.textContent = ''; p.dataset.step = 'type'; await wait(700);
-    for (const ch of msg) { if (!live()) return rest(); p.dataset.text = ''; txt.textContent += ch; const key = p.querySelector(`.kb [data-k="${/[а-яё ]/i.test(ch) ? ch.toLowerCase().replace('ё', 'е') : '-'}"]`); key?.classList.add('hit'); await wait(/[.,!?]/.test(ch) ? 190 : 34); if (key) setTimeout(() => key.classList.remove('hit'), 70); }
+    for (const ch of msg) { if (!live()) return rest(); p.dataset.text = ''; txt.textContent += ch; const key = p.querySelector(`.kb [data-k="${/[a-zа-яё ]/i.test(ch) ? ch.toLowerCase().replace('ё', 'е') : '-'}"]`); key?.classList.add('hit'); await wait(/[.,!?]/.test(ch) ? 190 : 34); if (key) setTimeout(() => key.classList.remove('hit'), 70); }
     await wait(450); p.dataset.press = ''; await wait(160); delete p.dataset.press;
     if (!live()) return rest();
     delete p.dataset.text; txt.textContent = ''; p.dataset.step = 'sent'; await wait(800);
@@ -176,7 +176,7 @@
   function fail(i) {
     const p = i.parentElement; p.classList.remove('loading', 'wait'); if (p.classList.contains('fail')) return;
     p.classList.add('fail');
-    const d = document.createElement('div'); d.className = 'failmsg'; d.innerHTML = '<p>Картинка не загрузилась</p><button type="button">Загрузить ещё раз</button>';
+    const d = document.createElement('div'); d.className = 'failmsg'; d.innerHTML = window.LANG === 'en' ? '<p>The image did not load</p><button type="button">Try again</button>' : '<p>Картинка не загрузилась</p><button type="button">Загрузить ещё раз</button>';
     d.querySelector('button').addEventListener('click', e => { e.stopPropagation(); d.remove(); p.classList.remove('fail'); p.classList.add('loading'); const u = i.src; i.src = ''; i.src = u; });
     p.append(d);
   }

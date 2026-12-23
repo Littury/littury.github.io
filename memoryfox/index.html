@@ -7,24 +7,25 @@
 <title>MemoryFox: поездка на одной странице | Влас Юрченко</title>
 <meta name="description" content="Лендинг сервиса, где можно подобрать билеты и спланировать путешествие. Первую версию сделал с нуля, а через полгода вернулся и переделал её целиком.">
 <link rel="canonical" href="https://littury.github.io/memoryfox/">
+<link rel="alternate" hreflang="ru" href="https://littury.github.io/memoryfox/"><link rel="alternate" hreflang="en" href="https://littury.github.io/en/memoryfox/"><link rel="alternate" hreflang="x-default" href="https://littury.github.io/memoryfox/">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="Влас Юрченко">
 <meta property="og:url" content="https://littury.github.io/memoryfox/"><meta property="og:title" content="MemoryFox: поездка на одной странице | Влас Юрченко"><meta property="og:description" content="Лендинг сервиса, где можно подобрать билеты и спланировать путешествие. Первую версию сделал с нуля, а через полгода вернулся и переделал её целиком.">
 <meta property="og:image" content="https://littury.github.io/img/og-memoryfox.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/site.css?m1223h">
-<link rel="stylesheet" href="css/motion.css?m1223h">
+<link rel="stylesheet" href="css/site.css?m1223j">
+<link rel="stylesheet" href="css/motion.css?m1223j">
 <style>body{margin:0}</style>
 </head>
 <body>
 <div id="app"></div>
 <script>window.ROOT = "/";</script>
-<script src="js/content.js?m1223h"></script>
-<script src="js/render.js?m1223h"></script>
-<script src="js/motion.js?m1223h"></script>
+<script src="js/content.js?m1223j"></script>
+<script src="js/render.js?m1223j"></script>
+<script src="js/motion.js?m1223j"></script>
 <script>
 {
-  const app = document.getElementById('app'), home = CONTENT.contacts.name + ', UI/UX-дизайнер';
+  const app = document.getElementById('app'), home = CONTENT.contacts.name + (window.LANG === 'en' ? ', UI/UX designer' : ', UI/UX-дизайнер');
   const site = { ...CONTENT, pages: { ...CONTENT.pages, 404: [{ id: 'lost', type: 'lost', on: true, bg: 'base', pad: 'm' }] } };
   let theme = null, page = null, clicked = false; const seen = {}; // seen: где остановились на каждой странице
   try { theme = localStorage.getItem('vp-theme'); } catch {}
@@ -63,7 +64,18 @@
   }, true);
   addEventListener('scroll', () => { if (page && !document.documentElement.dataset.vt) seen[page] = scrollY; }, { passive: true });
   Site.bind(app, { swap: Motion.swap, theme: t => { theme = t; try { localStorage.setItem('vp-theme', t); } catch {} } });
+  // Смена языка: на другой версии открываем то же место страницы
+  addEventListener('click', e => {
+    if (!e.target.closest?.('.lang')) return;
+    const list = [...app.querySelectorAll('main > section')], n = list.findLastIndex(x => x.getBoundingClientRect().top <= 80), r = list[n]?.getBoundingClientRect();
+    try { if (r && scrollY > 40) sessionStorage.setItem('vp-at', JSON.stringify([n, (80 - r.top) / r.height])); } catch {}
+  });
   addEventListener(ROOT ? 'popstate' : 'hashchange', show); show();
+  try {
+    const at = JSON.parse(sessionStorage.getItem('vp-at')); sessionStorage.removeItem('vp-at');
+    const el = at && app.querySelectorAll('main > section')[at[0]];
+    if (el) { const go = () => jump(el.offsetTop + el.offsetHeight * at[1] - 80); go(); const ro = new ResizeObserver(go), end = () => ro.disconnect(); ro.observe(app); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, end, { once: true, passive: true })); setTimeout(end, 2500); }
+  } catch {}
 }
 </script>
 </body>

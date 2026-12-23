@@ -674,3 +674,21 @@ html[data-motion=off] .site .stat[data-st=open] i:after{animation:none}
   .v-listing .chero>.back{order:0}
   .v-listing .chero>figure{order:1;width:100%;margin:0 0 28px}
 }
+
+/* Шапка: язык, тема и Telegram одной высоты и на одной подложке */
+.v-listing .nav .w{gap:8px}
+.v-listing .nav nav{margin-right:16px}
+.site .ib,.v-listing .navcta{height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--pill);background:var(--soft);font-weight:500;text-decoration:none;transition:background .2s}
+.site .ib{width:44px;flex:none;padding:0;font-size:15px;letter-spacing:.02em}
+.site .nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.site .navcta svg{display:none}
+.site .tt :is(.sun,.moon){transform-origin:50% 50%;transition:opacity .25s,rotate .4s,scale .4s}
+.site[data-t=light] .tt .sun,.site[data-t=dark] .tt .moon{opacity:0;rotate:-60deg;scale:.4}
+@media(hover:hover){.site .ib:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}}
+@container site (max-width:760px){
+  .v-listing .nav .w{gap:6px}
+  .v-listing .navcta{width:44px;padding:0;flex:none}
+  .site .navcta svg{display:block}
+  .site .navcta span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .site .burger{width:44px;height:44px}
+}
